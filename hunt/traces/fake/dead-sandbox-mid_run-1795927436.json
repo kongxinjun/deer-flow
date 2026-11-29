@@ -1,0 +1,34 @@
+{
+ "thread": "7d95fd76-f637-479d-9daf-68a0f852ba76",
+ "mode": "mid_run",
+ "run": {
+  "status": "success",
+  "killed": [
+   "dfhunt-aio-6ce60b89c6b318e1"
+  ],
+  "containers_after": [],
+  "bash": [
+   "mid-0",
+   "Error: Sandbox command transport failed; command outcome is unknown and the command was not retried.",
+   "Error: AIO shell session creation outcome is unknown; the sandbox is quarantined for recycle",
+   "Error: AIO shell session creation is quarantined after an earlier ambiguous create outcome; recycle the sandbox before creating another session",
+   "Error: AIO shell session creation is quarantined after an earlier ambiguous create outcome; recycle the sandbox before creating another session"
+  ],
+  "tools": [
+   "bash",
+   "bash",
+   "bash",
+   "bash",
+   "bash"
+  ]
+ },
+ "next_turn": {
+  "http": 200,
+  "containers_after": [
+   "dfhunt-aio-6ce60b89c6b318e1"
+  ],
+  "bash": [
+   "next-0"
+  ]
+ }
+}

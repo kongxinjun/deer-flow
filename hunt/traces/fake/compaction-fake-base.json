@@ -1,0 +1,34 @@
+{
+ "label": "base",
+ "thread": "19f0f8e6-0eec-4c24-b0f2-efc76e442dfc",
+ "http": 200,
+ "wall": 0.5,
+ "file_chars": 43990,
+ "sequence": "LLLLLLSLSLSLSL",
+ "lead_calls": 10,
+ "summary_calls": 4,
+ "lead_n_messages": [
+  2,
+  4,
+  6,
+  8,
+  10,
+  12,
+  13,
+  13,
+  14,
+  13
+ ],
+ "lead_prompt_chars": [
+  21246,
+  66451,
+  111154,
+  155857,
+  200560,
+  245263,
+  245688,
+  245688,
+  246675,
+  245688
+ ]
+}

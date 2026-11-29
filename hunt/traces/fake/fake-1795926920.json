@@ -1,0 +1,13 @@
+[
+ {
+  "check": "load: all runs success",
+  "ok": true,
+  "errs": []
+ },
+ {
+  "check": "load: gateway RSS growth < 200 MB",
+  "ok": true,
+  "rss0": 377,
+  "rss1": 361
+ }
+]

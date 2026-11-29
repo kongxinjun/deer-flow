@@ -1,0 +1,307 @@
+{
+ "thread": "5213ca49-7163-45d0-b8d7-60ef270f6a4f",
+ "wall_s": 87.5,
+ "n_state_msgs": 7,
+ "tools": [
+  "task",
+  "task",
+  "task"
+ ],
+ "proxy": {
+  "calls": 18,
+  "in": 216174,
+  "out": 6728,
+  "cached": 124416,
+  "statuses": [
+   200,
+   null
+  ],
+  "max_prompt": 19299,
+  "rows": [
+   {
+    "n": 3,
+    "n_messages": 2,
+    "n_tools": 18,
+    "usage": {
+     "prompt": 13825,
+     "completion": 1003,
+     "cached": 13824
+    },
+    "latency_s": 10.86,
+    "status": 200,
+    "fault": null,
+    "roles": "su"
+   },
+   {
+    "n": 4,
+    "n_messages": 21,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 19299,
+     "completion": 699,
+     "cached": 8192
+    },
+    "latency_s": 16.02,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuattattattatattatt"
+   },
+   {
+    "n": 5,
+    "n_messages": 2,
+    "n_tools": 15,
+    "usage": null,
+    "latency_s": null,
+    "status": null,
+    "fault": null,
+    "roles": "su"
+   },
+   {
+    "n": 6,
+    "n_messages": 2,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 8492,
+     "completion": 110,
+     "cached": 0
+    },
+    "latency_s": 6.93,
+    "status": 200,
+    "fault": null,
+    "roles": "su"
+   },
+   {
+    "n": 7,
+    "n_messages": 2,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 8546,
+     "completion": 94,
+     "cached": 8192
+    },
+    "latency_s": 6.89,
+    "status": 200,
+    "fault": null,
+    "roles": "su"
+   },
+   {
+    "n": 8,
+    "n_messages": 2,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 8493,
+     "completion": 108,
+     "cached": 8192
+    },
+    "latency_s": 2.93,
+    "status": 200,
+    "fault": null,
+    "roles": "su"
+   },
+   {
+    "n": 9,
+    "n_messages": 8,
+    "n_tools": 18,
+    "usage": {
+     "prompt": 17595,
+     "completion": 756,
+     "cached": 12288
+    },
+    "latency_s": 10.08,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuattt"
+   },
+   {
+    "n": 10,
+    "n_messages": 7,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 9952,
+     "completion": 119,
+     "cached": 0
+    },
+    "latency_s": 4.06,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuatt"
+   },
+   {
+    "n": 11,
+    "n_messages": 6,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 11117,
+     "completion": 152,
+     "cached": 8192
+    },
+    "latency_s": 6.94,
+    "status": 200,
+    "fault": null,
+    "roles": "suuatt"
+   },
+   {
+    "n": 12,
+    "n_messages": 6,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 10464,
+     "completion": 76,
+     "cached": 2048
+    },
+    "latency_s": 3.2,
+    "status": 200,
+    "fault": null,
+    "roles": "suuatt"
+   },
+   {
+    "n": 13,
+    "n_messages": 10,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 13920,
+     "completion": 134,
+     "cached": 8192
+    },
+    "latency_s": 3.58,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuattatt"
+   },
+   {
+    "n": 14,
+    "n_messages": 9,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 12070,
+     "completion": 50,
+     "cached": 8192
+    },
+    "latency_s": 3.5,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuattat"
+   },
+   {
+    "n": 15,
+    "n_messages": 9,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 14109,
+     "completion": 639,
+     "cached": 8192
+    },
+    "latency_s": 8.85,
+    "status": 200,
+    "fault": null,
+    "roles": "suuattatt"
+   },
+   {
+    "n": 16,
+    "n_messages": 11,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 13552,
+     "completion": 519,
+     "cached": 8192
+    },
+    "latency_s": 8.28,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuattatat"
+   },
+   {
+    "n": 17,
+    "n_messages": 13,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 15645,
+     "completion": 89,
+     "cached": 8192
+    },
+    "latency_s": 7.51,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuattattatt"
+   },
+   {
+    "n": 18,
+    "n_messages": 15,
+    "n_tools": 15,
+    "usage": {
+     "prompt": 17289,
+     "completion": 1225,
+     "cached": 8192
+    },
+    "latency_s": 14.67,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuattattattat"
+   },
+   {
+    "n": 19,
+    "n_messages": 2,
+    "n_tools": 0,
+    "usage": {
+     "prompt": 3225,
+     "completion": 213,
+     "cached": 2048
+    },
+    "latency_s": 7.47,
+    "status": 200,
+    "fault": null,
+    "roles": "su"
+   },
+   {
+    "n": 20,
+    "n_messages": 8,
+    "n_tools": 18,
+    "usage": {
+     "prompt": 18581,
+     "completion": 742,
+     "cached": 12288
+    },
+    "latency_s": 11.18,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuattt"
+   }
+  ]
+ },
+ "runs": [
+  {
+   "run_id": "b2928b9d-9699-463c-b723-c7d5962d86ff",
+   "status": "success",
+   "stop_reason": null,
+   "total_input_tokens": 176055,
+   "total_output_tokens": 5060,
+   "llm_call_count": 2,
+   "lead_agent_tokens": 34151,
+   "subagent_tokens": 146964,
+   "middleware_tokens": 0,
+   "message_count": 6
+  }
+ ],
+ "thread_usage": {
+  "thread_id": "5213ca49-7163-45d0-b8d7-60ef270f6a4f",
+  "total_tokens": 181115,
+  "total_input_tokens": 176055,
+  "total_output_tokens": 5060,
+  "total_runs": 1,
+  "total_batch_items": 0,
+  "by_model": {
+   "deepseek-v4-1-flash-economy-261017": {
+    "tokens": 181115,
+    "runs": 1
+   }
+  },
+  "by_caller": {
+   "lead_agent": 34151,
+   "subagent": 146964,
+   "middleware": 0
+  }
+ },
+ "http": [
+  200
+ ]
+}

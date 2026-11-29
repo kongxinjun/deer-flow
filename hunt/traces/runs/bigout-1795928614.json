@@ -1,0 +1,141 @@
+{
+ "thread": "63692ad0-22f6-41b7-b4bb-dba4a0f34708",
+ "wall_s": 24.6,
+ "n_state_msgs": 12,
+ "tools": [
+  "bash",
+  "bash",
+  "read_file"
+ ],
+ "proxy": {
+  "calls": 5,
+  "in": 82799,
+  "out": 606,
+  "cached": 55680,
+  "statuses": [
+   200
+  ],
+  "max_prompt": 36468,
+  "rows": [
+   {
+    "n": 101,
+    "n_messages": 3,
+    "n_tools": 17,
+    "usage": {
+     "prompt": 11088,
+     "completion": 159,
+     "cached": 10240
+    },
+    "latency_s": 3.59,
+    "status": 200,
+    "fault": null,
+    "roles": "suu"
+   },
+   {
+    "n": 102,
+    "n_messages": 6,
+    "n_tools": 17,
+    "usage": {
+     "prompt": 11605,
+     "completion": 67,
+     "cached": 10496
+    },
+    "latency_s": 2.91,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuat"
+   },
+   {
+    "n": 103,
+    "n_messages": 8,
+    "n_tools": 17,
+    "usage": {
+     "prompt": 11736,
+     "completion": 118,
+     "cached": 11520
+    },
+    "latency_s": 3.07,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuatau"
+   },
+   {
+    "n": 104,
+    "n_messages": 10,
+    "n_tools": 17,
+    "usage": {
+     "prompt": 11902,
+     "completion": 47,
+     "cached": 11648
+    },
+    "latency_s": 2.88,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuatauat"
+   },
+   {
+    "n": 105,
+    "n_messages": 12,
+    "n_tools": 17,
+    "usage": {
+     "prompt": 36468,
+     "completion": 215,
+     "cached": 11776
+    },
+    "latency_s": 9.02,
+    "status": 200,
+    "fault": null,
+    "roles": "suuuatauatat"
+   }
+  ]
+ },
+ "runs": [
+  {
+   "run_id": "77ee795d-a217-4cad-903e-36a1215f865b",
+   "status": "success",
+   "stop_reason": null,
+   "total_input_tokens": 60106,
+   "total_output_tokens": 380,
+   "llm_call_count": 3,
+   "lead_agent_tokens": 60486,
+   "subagent_tokens": 0,
+   "middleware_tokens": 0,
+   "message_count": 6
+  },
+  {
+   "run_id": "bf8a2f76-6d88-46a6-b361-9c5d8d19f3bf",
+   "status": "success",
+   "stop_reason": null,
+   "total_input_tokens": 22693,
+   "total_output_tokens": 226,
+   "llm_call_count": 2,
+   "lead_agent_tokens": 22919,
+   "subagent_tokens": 0,
+   "middleware_tokens": 0,
+   "message_count": 4
+  }
+ ],
+ "thread_usage": {
+  "thread_id": "63692ad0-22f6-41b7-b4bb-dba4a0f34708",
+  "total_tokens": 83405,
+  "total_input_tokens": 82799,
+  "total_output_tokens": 606,
+  "total_runs": 2,
+  "total_batch_items": 0,
+  "by_model": {
+   "deepseek-v4-1-flash-economy-261017": {
+    "tokens": 83405,
+    "runs": 2
+   }
+  },
+  "by_caller": {
+   "lead_agent": 83405,
+   "subagent": 0,
+   "middleware": 0
+  }
+ },
+ "http": [
+  200,
+  200
+ ]
+}

@@ -1,0 +1,7 @@
+{"endpoint": "wait", "on_disconnect": "default", "thread": "fcbda95a-5cff-4c96-81ce-b2019a71197c", "status": "success", "ended_after_kill_s": 10.2, "finals": ["SHOULD-NOT-FINISH"], "tool_msgs": 8}
+{"endpoint": "wait", "on_disconnect": "default", "thread": "912dee48-aaf3-429b-acfa-487ae4fc3c42", "status": "success", "ended_after_kill_s": 10.2, "finals": ["SHOULD-NOT-FINISH"], "tool_msgs": 8}
+{"endpoint": "wait", "on_disconnect": "default", "thread": "b449f8aa-e2b9-4849-bfd8-2136d7b97ab2", "status": "success", "ended_after_kill_s": 10.2, "finals": ["SHOULD-NOT-FINISH"], "tool_msgs": 8}
+{"endpoint": "wait", "on_disconnect": "cancel", "thread": "cf7da042-c8ac-45cc-9679-f2c0623cec3d", "status": "success", "ended_after_kill_s": 10.2, "finals": ["SHOULD-NOT-FINISH"], "tool_msgs": 8}
+{"endpoint": "stream", "on_disconnect": "default", "thread": "95cf0cf1-eeec-427e-b64f-314cf4c0a52c", "status": "interrupted", "ended_after_kill_s": 0.0, "finals": [], "tool_msgs": 2}
+{"case": "client 4 s timeout then retry on same thread", "thread": "60c2ff4c-f0ca-405c-b27d-7350cd63b613", "retry_http": 409, "retry_body": "Thread ... already has an active run", "runs": [["success", "04:56:17"]]}
+{"case": "minimal starlette 1.3.1 / fastapi 0.136.1 / uvicorn 0.46.0", "plain_app": "is_disconnected() true after 2.0 s", "with_BaseHTTPMiddleware": "is_disconnected() never true in 10 s", "with_BaseHTTPMiddleware_blocking_receive": "http.disconnect after 2.0 s"}

@@ -1,0 +1,310 @@
+[
+ {
+  "check": "cancel/interrupt: run ends interrupted",
+  "ok": true,
+  "thread": "5f26d3ef-7462-46e0-8770-1a6261bb80a8",
+  "cancel_http": 204,
+  "status": "interrupted",
+  "n_before": 5,
+  "n_after": 12,
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "cancel/interrupt: no duplicated message ids",
+  "ok": true,
+  "thread": "5f26d3ef-7462-46e0-8770-1a6261bb80a8",
+  "cancel_http": 204,
+  "status": "interrupted",
+  "n_before": 5,
+  "n_after": 12,
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "cancel/interrupt: follow-up run succeeds",
+  "ok": true,
+  "thread": "5f26d3ef-7462-46e0-8770-1a6261bb80a8",
+  "http": 200,
+  "roles_sent": [
+   "suatauatatatu"
+  ],
+  "last_ai": "after-cancel",
+  "dangling": []
+ },
+ {
+  "check": "cancel/rollback: run ends interrupted",
+  "ok": false,
+  "thread": "547d5aec-0be8-4add-8b6d-8d8cd79ee1fe",
+  "cancel_http": 204,
+  "status": "error",
+  "n_before": 5,
+  "n_after": 5,
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "cancel/rollback: state back to pre-run messages",
+  "ok": true,
+  "thread": "547d5aec-0be8-4add-8b6d-8d8cd79ee1fe",
+  "cancel_http": 204,
+  "status": "error",
+  "n_before": 5,
+  "n_after": 5,
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "cancel/rollback: no duplicated message ids",
+  "ok": true,
+  "thread": "547d5aec-0be8-4add-8b6d-8d8cd79ee1fe",
+  "cancel_http": 204,
+  "status": "error",
+  "n_before": 5,
+  "n_after": 5,
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "cancel/rollback: follow-up run succeeds",
+  "ok": true,
+  "thread": "547d5aec-0be8-4add-8b6d-8d8cd79ee1fe",
+  "http": 200,
+  "roles_sent": [
+   "suatau"
+  ],
+  "last_ai": "after-cancel",
+  "dangling": []
+ },
+ {
+  "check": "multitask/reject: expected outcome",
+  "ok": true,
+  "thread": "da26b52a-254a-4387-905b-c5904d6d72a1",
+  "b_http": 409,
+  "b_body": "{'detail': 'Thread da26b52a-254a-4387-905b-c5904d6d72a1 already has an active run'}",
+  "A": "success",
+  "B": null,
+  "humans": [
+   "] A"
+  ],
+  "finals": [
+   "A-DONE"
+  ],
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "multitask/reject: no dangling/dup",
+  "ok": true,
+  "thread": "da26b52a-254a-4387-905b-c5904d6d72a1",
+  "b_http": 409,
+  "b_body": "{'detail': 'Thread da26b52a-254a-4387-905b-c5904d6d72a1 already has an active run'}",
+  "A": "success",
+  "B": null,
+  "humans": [
+   "] A"
+  ],
+  "finals": [
+   "A-DONE"
+  ],
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "multitask/enqueue: expected outcome",
+  "ok": false,
+  "thread": "9c9c4b46-8833-47f1-8588-805d6eb2fb92",
+  "b_http": 422,
+  "b_body": "{'detail': [{'type': 'unsupported_run_option', 'loc': ['body', 'multitask_strategy'], 'msg': \"Run option 'multitask_strategy' is not supported by DeerFlow\", 'input': 'enqueue', 'ctx': {'option': 'mult",
+  "A": "success",
+  "B": null,
+  "humans": [
+   "] A"
+  ],
+  "finals": [
+   "A-DONE"
+  ],
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "multitask/enqueue: no dangling/dup",
+  "ok": true,
+  "thread": "9c9c4b46-8833-47f1-8588-805d6eb2fb92",
+  "b_http": 422,
+  "b_body": "{'detail': [{'type': 'unsupported_run_option', 'loc': ['body', 'multitask_strategy'], 'msg': \"Run option 'multitask_strategy' is not supported by DeerFlow\", 'input': 'enqueue', 'ctx': {'option': 'mult",
+  "A": "success",
+  "B": null,
+  "humans": [
+   "] A"
+  ],
+  "finals": [
+   "A-DONE"
+  ],
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "multitask/interrupt: expected outcome",
+  "ok": true,
+  "thread": "f4cf62b3-e8e3-456d-a32c-6846544e8143",
+  "b_http": 200,
+  "b_body": null,
+  "A": "interrupted",
+  "B": "success",
+  "humans": [
+   "] A",
+   "] B"
+  ],
+  "finals": [
+   "B-DONE"
+  ],
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "multitask/interrupt: no dangling/dup",
+  "ok": true,
+  "thread": "f4cf62b3-e8e3-456d-a32c-6846544e8143",
+  "b_http": 200,
+  "b_body": null,
+  "A": "interrupted",
+  "B": "success",
+  "humans": [
+   "] A",
+   "] B"
+  ],
+  "finals": [
+   "B-DONE"
+  ],
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "multitask/rollback: expected outcome",
+  "ok": true,
+  "thread": "cabd6b53-1b3a-4ff6-8b71-e859233f7314",
+  "b_http": 200,
+  "b_body": null,
+  "A": "interrupted",
+  "B": "success",
+  "humans": [
+   "] B"
+  ],
+  "finals": [
+   "B-DONE"
+  ],
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "multitask/rollback: no dangling/dup",
+  "ok": true,
+  "thread": "cabd6b53-1b3a-4ff6-8b71-e859233f7314",
+  "b_http": 200,
+  "b_body": null,
+  "A": "interrupted",
+  "B": "success",
+  "humans": [
+   "] B"
+  ],
+  "finals": [
+   "B-DONE"
+  ],
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "join: reconnect stream ends with end event",
+  "ok": true,
+  "thread": "caadc8e0-45ce-4b12-a7dc-a5d4b9706baf",
+  "run": "54c3e5f9-6c18-41d3-8121-63241dc3da7c",
+  "first_events": [
+   [
+    "1795926802551-0",
+    "metadata"
+   ],
+   [
+    "1795926802664-1",
+    "values"
+   ],
+   [
+    "1795926802664-2",
+    "updates"
+   ],
+   [
+    "1795926802665-3",
+    "updates"
+   ],
+   [
+    "1795926802665-4",
+    "values"
+   ],
+   [
+    "1795926802665-5",
+    "updates"
+   ]
+  ],
+  "last_id": "1795926802665-5",
+  "join_events": [
+   "http",
+   "values",
+   "updates",
+   "end",
+   "...",
+   "values",
+   "updates",
+   "end"
+  ],
+  "n_join": 4,
+  "finals": [],
+  "status": "interrupted"
+ },
+ {
+  "check": "join: last values event carries final answer",
+  "ok": false,
+  "last_vals": "[[fake:steps=write_file|write_file|write_file|write_file;delay=1;final=JOIN-DONE]] j",
+  "thread": "caadc8e0-45ce-4b12-a7dc-a5d4b9706baf",
+  "run": "54c3e5f9-6c18-41d3-8121-63241dc3da7c",
+  "first_events": [
+   [
+    "1795926802551-0",
+    "metadata"
+   ],
+   [
+    "1795926802664-1",
+    "values"
+   ],
+   [
+    "1795926802664-2",
+    "updates"
+   ],
+   [
+    "1795926802665-3",
+    "updates"
+   ],
+   [
+    "1795926802665-4",
+    "values"
+   ],
+   [
+    "1795926802665-5",
+    "updates"
+   ]
+  ],
+  "last_id": "1795926802665-5",
+  "join_events": [
+   "http",
+   "values",
+   "updates",
+   "end",
+   "...",
+   "values",
+   "updates",
+   "end"
+  ],
+  "n_join": 4,
+  "finals": [],
+  "status": "interrupted"
+ }
+]

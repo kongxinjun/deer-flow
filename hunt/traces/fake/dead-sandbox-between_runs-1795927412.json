@@ -1,0 +1,34 @@
+{
+ "thread": "64bdd590-e5c6-4e0c-8876-6ad39e640aaa",
+ "mode": "between_runs",
+ "turn1": {
+  "http": 200,
+  "containers": [
+   "dfhunt-aio-af509557ac3d908f"
+  ],
+  "bash": [
+   "one-0"
+  ]
+ },
+ "turn2": {
+  "http": 200,
+  "wall_s": 9.0,
+  "containers_after": [
+   "dfhunt-aio-af509557ac3d908f"
+  ],
+  "bash": [
+   "two-0",
+   "two-100",
+   "two-200"
+  ]
+ },
+ "turn3": {
+  "http": 200,
+  "containers_after": [
+   "dfhunt-aio-af509557ac3d908f"
+  ],
+  "bash": [
+   "three-0"
+  ]
+ }
+}

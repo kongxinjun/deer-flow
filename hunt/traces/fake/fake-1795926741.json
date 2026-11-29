@@ -1,0 +1,243 @@
+[
+ {
+  "check": "usage/lead-3calls: run input tokens == proxy-observed prompt tokens",
+  "ok": true,
+  "thread": "ddb745dd-dc2d-42ed-9859-0691779815c6",
+  "http": 200,
+  "proxy_calls": 3,
+  "proxy_tool_calls": 3,
+  "proxy_in_all": 16454,
+  "proxy_in_tool_calls": 16454,
+  "proxy_out_all": 30,
+  "run_in": 16454,
+  "run_out": 30,
+  "run_llm_calls": 3,
+  "lead": 16484,
+  "sub": 0,
+  "mw": 0,
+  "thread_usage": {
+   "thread_id": "ddb745dd-dc2d-42ed-9859-0691779815c6",
+   "total_tokens": 16484,
+   "total_input_tokens": 16454,
+   "total_output_tokens": 30,
+   "total_runs": 1,
+   "total_batch_items": 0,
+   "by_model": {
+    "deepseek-v4-1-flash-economy-261017": {
+     "tokens": 16484,
+     "runs": 1
+    }
+   },
+   "by_caller": {
+    "lead_agent": 16484,
+    "subagent": 0,
+    "middleware": 0
+   }
+  },
+  "tools": [
+   "write_file",
+   "write_file",
+   "read_file"
+  ]
+ },
+ {
+  "check": "usage/lead-3calls: llm_call_count == proxy calls",
+  "ok": true,
+  "thread": "ddb745dd-dc2d-42ed-9859-0691779815c6",
+  "http": 200,
+  "proxy_calls": 3,
+  "proxy_tool_calls": 3,
+  "proxy_in_all": 16454,
+  "proxy_in_tool_calls": 16454,
+  "proxy_out_all": 30,
+  "run_in": 16454,
+  "run_out": 30,
+  "run_llm_calls": 3,
+  "lead": 16484,
+  "sub": 0,
+  "mw": 0,
+  "thread_usage": {
+   "thread_id": "ddb745dd-dc2d-42ed-9859-0691779815c6",
+   "total_tokens": 16484,
+   "total_input_tokens": 16454,
+   "total_output_tokens": 30,
+   "total_runs": 1,
+   "total_batch_items": 0,
+   "by_model": {
+    "deepseek-v4-1-flash-economy-261017": {
+     "tokens": 16484,
+     "runs": 1
+    }
+   },
+   "by_caller": {
+    "lead_agent": 16484,
+    "subagent": 0,
+    "middleware": 0
+   }
+  },
+  "tools": [
+   "write_file",
+   "write_file",
+   "read_file"
+  ]
+ },
+ {
+  "check": "usage/subagent-2: run input tokens == proxy-observed prompt tokens",
+  "ok": true,
+  "thread": "1aa3f821-70bf-4b1b-826d-25bbad685234",
+  "http": 200,
+  "proxy_calls": 6,
+  "proxy_tool_calls": 6,
+  "proxy_in_all": 32518,
+  "proxy_in_tool_calls": 32518,
+  "proxy_out_all": 60,
+  "run_in": 32518,
+  "run_out": 60,
+  "run_llm_calls": 2,
+  "lead": 15296,
+  "sub": 17282,
+  "mw": 0,
+  "thread_usage": {
+   "thread_id": "1aa3f821-70bf-4b1b-826d-25bbad685234",
+   "total_tokens": 32578,
+   "total_input_tokens": 32518,
+   "total_output_tokens": 60,
+   "total_runs": 1,
+   "total_batch_items": 0,
+   "by_model": {
+    "deepseek-v4-1-flash-economy-261017": {
+     "tokens": 32578,
+     "runs": 1
+    }
+   },
+   "by_caller": {
+    "lead_agent": 15296,
+    "subagent": 17282,
+    "middleware": 0
+   }
+  },
+  "tools": [
+   "task",
+   "task"
+  ]
+ },
+ {
+  "check": "usage/subagent-2: llm_call_count == proxy calls",
+  "ok": false,
+  "thread": "1aa3f821-70bf-4b1b-826d-25bbad685234",
+  "http": 200,
+  "proxy_calls": 6,
+  "proxy_tool_calls": 6,
+  "proxy_in_all": 32518,
+  "proxy_in_tool_calls": 32518,
+  "proxy_out_all": 60,
+  "run_in": 32518,
+  "run_out": 60,
+  "run_llm_calls": 2,
+  "lead": 15296,
+  "sub": 17282,
+  "mw": 0,
+  "thread_usage": {
+   "thread_id": "1aa3f821-70bf-4b1b-826d-25bbad685234",
+   "total_tokens": 32578,
+   "total_input_tokens": 32518,
+   "total_output_tokens": 60,
+   "total_runs": 1,
+   "total_batch_items": 0,
+   "by_model": {
+    "deepseek-v4-1-flash-economy-261017": {
+     "tokens": 32578,
+     "runs": 1
+    }
+   },
+   "by_caller": {
+    "lead_agent": 15296,
+    "subagent": 17282,
+    "middleware": 0
+   }
+  },
+  "tools": [
+   "task",
+   "task"
+  ]
+ },
+ {
+  "check": "cancel/interrupt: run ends interrupted",
+  "ok": false,
+  "thread": "9ca154e4-c862-415d-9fea-b019c150f592",
+  "cancel_http": 409,
+  "status": "success",
+  "n_before": 5,
+  "n_after": 9,
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "cancel/interrupt: no duplicated message ids",
+  "ok": true,
+  "thread": "9ca154e4-c862-415d-9fea-b019c150f592",
+  "cancel_http": 409,
+  "status": "success",
+  "n_before": 5,
+  "n_after": 9,
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "cancel/interrupt: follow-up run succeeds",
+  "ok": false,
+  "thread": "9ca154e4-c862-415d-9fea-b019c150f592",
+  "http": 200,
+  "roles_sent": [
+   "suatauatau",
+   "suatauatauat"
+  ],
+  "last_ai": "first",
+  "dangling": []
+ },
+ {
+  "check": "cancel/rollback: run ends interrupted",
+  "ok": false,
+  "thread": "a43eafa8-bb2e-4247-9542-6028bb48e902",
+  "cancel_http": 409,
+  "status": "success",
+  "n_before": 5,
+  "n_after": 9,
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "cancel/rollback: state back to pre-run messages",
+  "ok": false,
+  "thread": "a43eafa8-bb2e-4247-9542-6028bb48e902",
+  "cancel_http": 409,
+  "status": "success",
+  "n_before": 5,
+  "n_after": 9,
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "cancel/rollback: no duplicated message ids",
+  "ok": true,
+  "thread": "a43eafa8-bb2e-4247-9542-6028bb48e902",
+  "cancel_http": 409,
+  "status": "success",
+  "n_before": 5,
+  "n_after": 9,
+  "dangling": [],
+  "dups": []
+ },
+ {
+  "check": "cancel/rollback: follow-up run succeeds",
+  "ok": false,
+  "thread": "a43eafa8-bb2e-4247-9542-6028bb48e902",
+  "http": 200,
+  "roles_sent": [
+   "suatauatau",
+   "suatauatauat"
+  ],
+  "last_ai": "first",
+  "dangling": []
+ }
+]
