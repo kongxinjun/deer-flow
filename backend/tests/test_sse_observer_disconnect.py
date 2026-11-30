@@ -364,6 +364,35 @@ def test_join_and_create_routes_apply_observer_vs_creator_disconnect_policies(mo
 
     asyncio.run(exercise_creator_routes())
 
+    async def exercise_same_key_retry():
+        # create_or_reject hands a same-worker retry the creator's own cached
+        # record and sets its idempotency_reused flag, which is never cleared.
+        for retry_first in (True, False):
+            rec = _running_record()
+            mgr = _RouteRunManager(rec)
+
+            async def fake_start_run(*args, r=rec, **kwargs):
+                return r
+
+            monkeypatch.setattr(thread_runs, "get_run_manager", lambda _r, m=mgr: m)
+            monkeypatch.setattr(thread_runs, "get_stream_bridge", lambda _r: _StubBridge())
+            monkeypatch.setattr(thread_runs, "start_run", fake_start_run)
+            creator = await thread_runs.stream_run("t1", RunCreateRequest(), _route_req(), idempotency_key="k1")
+            rec.idempotency_reused = True
+            retry = await thread_runs.stream_run("t1", RunCreateRequest(), _route_req(), idempotency_key="k1")
+            if retry_first:
+                # The retry leaving only stops observing the run.
+                await _drive_disconnect(retry.body_iterator)
+                assert mgr.cancelled == []
+            # The creator keeps its policy after a retry has matched.
+            await _drive_disconnect(creator.body_iterator)
+            assert mgr.cancelled == ["run-1"]
+            if not retry_first:
+                await _drive_disconnect(retry.body_iterator)
+                assert mgr.cancelled == ["run-1"]
+
+    asyncio.run(exercise_same_key_retry())
+
     async def exercise_missing_stream_gap_policy():
         async def _stream_missing(_b, _r):
             return True

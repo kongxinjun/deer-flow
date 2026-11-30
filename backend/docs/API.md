@@ -394,9 +394,12 @@ returns this run's checkpoint even if a retry overlaps while it is waiting. Retr
 (`stream_replay_gap`, `recovery: reload_durable_state`) on the creating
 `/runs/stream` endpoint and closes without an `end` frame; reload durable
 thread/run state instead of treating the stream as empty. Observer joins of
-that same run still end with `end`. Stateless `/api/langgraph/runs/stream`
-does not accept this header and keeps the existing missing-stream close of
-`end`; the `gap` signal is only on a thread-scoped creating retry.
+that same run still end with `end`. A same-key `/runs/stream` retry of a run that
+is still going only observes it: closing that retry does not apply
+`on_disconnect`, which belongs to the request that created the run. Stateless
+`/api/langgraph/runs/stream` does not accept this header and keeps the existing
+missing-stream close of `end`; the `gap` signal is only on a thread-scoped
+creating retry.
 
 **Request Body:**
 ```json

@@ -1153,6 +1153,10 @@ async def stream_run(
         request,
         idempotency_key=_scope_http_run_idempotency_key(request, thread_id, idempotency_key),
     )
+    # Capture before streaming: create_or_reject sets idempotency_reused on
+    # the shared cached record and never clears it, so a later retry must not
+    # change what this request is.
+    reused = bool(getattr(record, "idempotency_reused", False))
 
     # Same shape join already rejects: a reused store-only handle on a
     # process-local bridge has no owner stream. Subscribing would create an
@@ -1171,7 +1175,10 @@ async def stream_run(
             record,
             request,
             run_mgr,
-            emit_gap_on_missing_stream=record.idempotency_reused,
+            # A same-key retry streams the creator's own cached record but only
+            # observes the run; on_disconnect belongs to the creating request.
+            apply_on_disconnect=not reused,
+            emit_gap_on_missing_stream=reused,
         ),
         media_type="text/event-stream",
         # LangGraph Platform includes run metadata in Content-Location.
