@@ -1,0 +1,43 @@
+# DeerFlow × LightRAG seam harness
+
+Cross-project probes for the read-only LightRAG retrieval tool
+(`deerflow.community.lightrag`) against a **real** `lightrag-server`
+(file storage) with a **deterministic fake LLM**. This directory is hunt
+tooling only; it is not meant for upstream.
+
+## Pieces
+
+| File | Venv | Role |
+| --- | --- | --- |
+| `fake_openai.py` | LightRAG | OpenAI-compatible `/v1/chat/completions` + `/v1/embeddings`. Answers LightRAG's extraction, gleaning, keyword and summary prompts as a pure function of the prompt. Per-kind latency/failure via `POST /admin/config`, call log via `GET /admin/stats`, `POST /admin/reset`. |
+| `lrserver.py` | any | `start`/`stop` a `lightrag-server` under `$HUNT_TMP/<name>` (default `/tmp/lrseam`), chat model = the fake, embeddings = fake trigram hash or, with `--real-embedding`, the doubao embedding from `~/.config/lightrag/ark.env` (read at runtime, passed through the child env only, never written or printed). `--exe` runs another install (P5), `--env K=V` adds server settings. |
+| `corpus.py` | any | Deterministic needle corpus: each question has one needle sentence with a unique answer token placed at a seeded offset in a long handbook, plus two distractor notes, a near-duplicate draft without the value and long hub documents. |
+| `ingest.py` | any | Insert a docs dir through `POST /documents/texts` and wait until the pipeline is idle. |
+| `lrapi.py` | any | Thin REST helpers (insert, delete, wait, list, `/query/data`). |
+| `seam.py` | DeerFlow | The DeerFlow chain: `_search(query, with_sources=True)` → `prune_sources` → `sources_from_messages`, plus the legacy text path and the raw client. Only settings resolution is replaced. |
+| `p1_recall.py` … `p5_compat.py` | see headers | One probe per property (below). |
+
+## Properties
+
+- **P1 evidence is not lost**: the needle chunk LightRAG returns must reach the text DeerFlow hands to the model.
+- **P2 citations are real**: every cited excerpt exists in LightRAG at query time, in a processed document, while documents are deleted/re-uploaded concurrently.
+- **P3 citations stay distinct and render**: hostile file names must not make two documents look identical, lose sources in `prune_sources`/`sources_from_messages`, or break the frontend renderer.
+- **P4 queries survive ingestion**: `/query/data` latency under bulk ingestion with a slow fake LLM vs DeerFlow's 30 s timeout; LLM calls per query.
+- **P5 compatibility claim**: v1.4.9+ field shape across released versions and main.
+
+## Run
+
+```bash
+DF=$PWD                                    # deer-flow checkout with this hunt/ dir
+LR=/path/to/LightRAG                       # LightRAG checkout with `uv sync --extra api --extra test`
+(cd backend && uv sync)                    # DeerFlow venv
+python3 hunt/corpus.py --out /tmp/lrseam/corpus
+$LR/.venv/bin/python hunt/fake_openai.py --port 18900 --vocab /tmp/lrseam/corpus/vocab.json &
+$LR/.venv/bin/python hunt/lrserver.py start --name p1 --port 19621 --lightrag $LR [--real-embedding]
+$LR/.venv/bin/python hunt/ingest.py --base http://127.0.0.1:19621 --docs /tmp/lrseam/corpus/docs
+backend/.venv/bin/python hunt/p1_recall.py --base http://127.0.0.1:19621 --corpus /tmp/lrseam/corpus
+$LR/.venv/bin/python hunt/lrserver.py stop --name p1
+```
+
+Each probe prints JSON to stdout and documents its own arguments. Stop the
+fake service and every server when done; delete `/tmp/lrseam`.
