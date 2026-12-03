@@ -80,7 +80,7 @@ def start(args: argparse.Namespace) -> None:
     if args.real_embedding:
         env.update(_ark_embedding_env())
         env.setdefault("EMBEDDING_FUNC_MAX_ASYNC", "1")
-        env["EMBEDDING_BATCH_NUM"] = "16"
+        env["EMBEDDING_BATCH_NUM"] = "10"
     else:
         env.update(
             {

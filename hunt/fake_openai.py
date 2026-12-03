@@ -16,6 +16,10 @@ sends, as a pure function of the prompt, so runs are reproducible:
 * description summary-> sorted, de-duplicated join of the descriptions;
 * anything else      -> a digest answer.
 
+``fail_match`` (list of substrings) fails extraction/gleaning calls whose
+prompt contains one of them; ``delay_match`` (substring -> seconds) delays
+any call whose prompt contains the substring. Both are set the same way.
+
 Latency and failures are configurable per prompt kind at runtime through
 ``POST /admin/config`` (``{"delay": {"extract": 2.0, "keywords": 0.2}, "fail": {"keywords": 0.5}}``)
 and every call is recorded; ``GET /admin/stats`` returns counts and timings,
@@ -43,6 +47,8 @@ TD = "<|#|>"
 DONE = "<|COMPLETE|>"
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?。！？])\s*")
 INPUT_RE = re.compile(r"---Input Text---\n```\n(.*?)\n```", re.S)
+# v1.4.x puts the chunk in the system prompt: "Text:\n```\n<chunk>\n```".
+LEGACY_INPUT_RE = re.compile(r"\nText:\n```\n(.*?)\n```", re.S)
 QUERY_RE = re.compile(r"User Query:\s*(.*?)\n\n---Output---", re.S)
 DESC_LIST_RE = re.compile(r"Description List:\n\n```\n(.*?)\n```", re.S)
 STOP = set(
@@ -61,6 +67,8 @@ STATE: dict = {
     "inflight": 0,
     "max_inflight": 0,
     "rng": random.Random(7),
+    "fail_match": [],
+    "delay_match": {},
 }
 
 
@@ -118,6 +126,9 @@ def classify(messages: list[dict]) -> tuple[str, str]:
     m = INPUT_RE.search(prompt)
     if m and "Extract entities and relationships" in prompt:
         return "extract", "\n".join(extraction_rows(m.group(1)) + [DONE])
+    legacy = LEGACY_INPUT_RE.findall(system)
+    if legacy and "Extract entities and relationships" in prompt:
+        return "extract", "\n".join(extraction_rows(legacy[-1]) + [DONE])
     if "high_level_keywords" in (prompt + system) and "User Query:" in prompt:
         q = QUERY_RE.search(prompt)
         query = q.group(1).strip() if q else prompt
@@ -153,7 +164,13 @@ def embed(text: str, dim: int) -> np.ndarray:
     return (v / n).astype(np.float32)
 
 
-async def _gate(kind: str) -> None:
+async def _gate(kind: str, text: str = "") -> None:
+    for marker, seconds in STATE["delay_match"].items():
+        if marker in text:
+            await asyncio.sleep(float(seconds))
+    for marker in STATE["fail_match"]:
+        if marker in text and kind in ("extract", "glean"):
+            raise RuntimeError(f"injected failure for marker {marker}")
     STATE["inflight"] += 1
     STATE["max_inflight"] = max(STATE["max_inflight"], STATE["inflight"])
     try:
@@ -172,8 +189,9 @@ async def chat(request: Request):
     body = await request.json()
     kind, answer = classify(body.get("messages") or [])
     start = time.time()
+    text = "\n".join(m.get("content") for m in body.get("messages") or [] if isinstance(m.get("content"), str))
     try:
-        await _gate(kind)
+        await _gate(kind, text)
     except RuntimeError as exc:
         STATE["calls"].append({"kind": kind, "start": start, "end": time.time(), "ok": False})
         from fastapi.responses import JSONResponse
@@ -222,12 +240,14 @@ async def embeddings(request: Request):
 @app.post("/admin/config")
 async def admin_config(request: Request):
     body = await request.json()
-    for key in ("delay", "fail"):
+    for key in ("delay", "fail", "delay_match"):
         if key in body:
             STATE[key] = dict(body[key])
+    if "fail_match" in body:
+        STATE["fail_match"] = list(body["fail_match"])
     if "vocab" in body:
         STATE["vocab"] = list(body["vocab"])
-    return {"delay": STATE["delay"], "fail": STATE["fail"], "vocab": len(STATE["vocab"])}
+    return {k: STATE[k] for k in ("delay", "fail", "fail_match", "delay_match")} | {"vocab": len(STATE["vocab"])}
 
 
 @app.post("/admin/reset")

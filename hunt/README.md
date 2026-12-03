@@ -15,7 +15,12 @@ tooling only; it is not meant for upstream.
 | `ingest.py` | any | Insert a docs dir through `POST /documents/texts` and wait until the pipeline is idle. |
 | `lrapi.py` | any | Thin REST helpers (insert, delete, wait, list, `/query/data`). |
 | `seam.py` | DeerFlow | The DeerFlow chain: `_search(query, with_sources=True)` → `prune_sources` → `sources_from_messages`, plus the legacy text path and the raw client. Only settings resolution is replaced. |
-| `p1_recall.py` … `p5_compat.py` | see headers | One probe per property (below). |
+| `p1_recall.py` | DeerFlow | P1: needle rank in the raw response vs. presence in the model text, under several budget configurations (incl. a query-window prototype). |
+| `p2_citations.py` | DeerFlow | P2: delete / re-insert / rename / merge while querying; every token-bearing citation is checked against the version log. |
+| `p3_names.py` | DeerFlow | P3: hostile document names through LightRAG and the DeerFlow chain; writes a frontend fixture. |
+| `frontend/*.test.ts` | frontend | P3 rendering through the real Markdown pipeline. Copy into `frontend/tests/unit/` and run `python3 ../scripts/pnpm.py exec rstest run tests/unit/<file>` (fixture path in `P3_FIXTURE`); delete the copy afterwards. |
+| `p4_latency.py` | DeerFlow | P4: `/query/data` latency percentiles while a fresh server ingests, per MAX_ASYNC and client concurrency; `--server-env` passes server settings. |
+| `p5_compat.py` | DeerFlow | P5: same corpus and queries against several released `lightrag-server` installs and main; diffs envelope and field shapes. |
 
 ## Properties
 
@@ -38,6 +43,10 @@ $LR/.venv/bin/python hunt/ingest.py --base http://127.0.0.1:19621 --docs /tmp/lr
 backend/.venv/bin/python hunt/p1_recall.py --base http://127.0.0.1:19621 --corpus /tmp/lrseam/corpus
 $LR/.venv/bin/python hunt/lrserver.py stop --name p1
 ```
+
+Older releases for P5: `uv venv /tmp/lrseam/venv-X && uv pip install --python /tmp/lrseam/venv-X/bin/python "lightrag-hku[api]==X"`.
+Run each fake service instance on its own port when probes overlap
+(`--fake-port`), because latency/failure settings are global per instance.
 
 Each probe prints JSON to stdout and documents its own arguments. Stop the
 fake service and every server when done; delete `/tmp/lrseam`.
