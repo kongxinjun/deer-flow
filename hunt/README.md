@@ -50,3 +50,22 @@ Run each fake service instance on its own port when probes overlap
 
 Each probe prints JSON to stdout and documents its own arguments. Stop the
 fake service and every server when done; delete `/tmp/lrseam`.
+
+## Phase 2: real LLM (`hunt/phase2/`)
+
+Real chat model and embeddings, real DeerFlow lead agent, Langfuse traces.
+Secrets are read at run time from `~/.config/lightrag/ark.env` (LightRAG) and
+the owner's DeerFlow `.env` (agent model, Langfuse); nothing is written.
+
+| File | Venv | Role |
+| --- | --- | --- |
+| `gen_corpus.py` | any (httpx) | Long English/Chinese manuals, policies, runbooks and reports written by the real LLM around planted facts; keeps facts whose core token occurs only in their own document. |
+| `ark_proxy.py` | LightRAG | Pass-through proxy for the rate-limited Ark account: caps chat concurrency, splits embedding batches, paces embedding inputs per minute (the account counts inputs, not requests) and retries 429/5xx. Point `LLM_BINDING_HOST` / `EMBEDDING_BINDING_HOST` and the agent model's `api_base` at it. |
+| `p2a_recall.py` | C1 worktree | P1 on a real graph: recall, rank and offset of the answer chunk, delivery with `main`'s formatter and with the C1 excerpt, per mode and language. |
+| `pick_c1.py` | any | C1 agent questions: answers past the first 800 characters of every chunk that holds them. |
+| `agent_config.py` | DeerFlow | Minimal `config.yaml` from a worktree's example: one model from the owner's config (`$VAR` key), web search and LightRAG `knowledge_search`, memory/titles/suggestions off. |
+| `agent_run.py` | DeerFlow worktree | Runs the lead agent through `DeerFlowClient`, tags each trace `hunt`, `lightrag-seam` and the label, records tool calls, results, answer and usage. `--load-plugins` loads extensions like the Gateway does. |
+| `grade.py` | DeerFlow | Deterministic grading: answer token, cited source file and evidence, tool errors, "says error" / "says not found". |
+| `lf_traces.py` | any (httpx) | Thread id to Langfuse trace link through `GET /api/public/v2/observations`. |
+
+`lrserver.py start --real-llm` takes the chat model from `ark.env` (`LLM_*`, thinking off).

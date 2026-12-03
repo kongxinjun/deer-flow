@@ -5,8 +5,9 @@
 
 Runs entirely under ``$HUNT_TMP`` (default ``/tmp/lrseam``): ``<name>/rag_storage``,
 ``<name>/inputs`` and ``<name>/server.log``; the server's cwd is that directory,
-so no ``.env`` from a checkout is picked up. The chat model is always the fake
-OpenAI service (``hunt/fake_openai.py``). Embeddings come from the fake service
+so no ``.env`` from a checkout is picked up. The chat model is the fake
+OpenAI service (``hunt/fake_openai.py``) unless ``--real-llm`` is given, which
+reads ``LLM_*`` from the same file the same way. Embeddings come from the fake service
 unless ``--real-embedding`` is given; then the embedding settings are read from
 ``~/.config/lightrag/ark.env`` at runtime and passed to the child through its
 environment only. Nothing from that file is written to disk or printed.
@@ -29,14 +30,14 @@ HUNT_TMP = Path(os.environ.get("HUNT_TMP", "/tmp/lrseam"))
 ARK_ENV = Path.home() / ".config/lightrag/ark.env"
 
 
-def _ark_embedding_env() -> dict[str, str]:
+def _ark_env(prefix: str = "EMBEDDING_") -> dict[str, str]:
     env = {}
     for line in ARK_ENV.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
-        if key.startswith("EMBEDDING_"):
+        if key.startswith(prefix):
             env[key] = value.strip().strip('"').strip("'")
     return env
 
@@ -77,8 +78,13 @@ def start(args: argparse.Namespace) -> None:
             "SUMMARY_LANGUAGE": "English",
         }
     )
+    if args.real_llm:
+        # Real chat model for extraction, keywords and summaries (phase 2).
+        # Thinking is turned off: extraction does not need it and it multiplies cost.
+        env.update(_ark_env("LLM_"))
+        env["OPENAI_LLM_EXTRA_BODY"] = '{"thinking": {"type": "disabled"}}'
     if args.real_embedding:
-        env.update(_ark_embedding_env())
+        env.update(_ark_env("EMBEDDING_"))
         env.setdefault("EMBEDDING_FUNC_MAX_ASYNC", "1")
         env["EMBEDDING_BATCH_NUM"] = "10"
     else:
@@ -101,7 +107,7 @@ def start(args: argparse.Namespace) -> None:
     log = open(base / "server.log", "ab")
     proc = subprocess.Popen([str(exe)], cwd=base, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     (base / "server.pid").write_text(str(proc.pid))
-    (base / "server.json").write_text(json.dumps({"port": args.port, "real_embedding": args.real_embedding, "max_async": args.max_async}))
+    (base / "server.json").write_text(json.dumps({"port": args.port, "real_embedding": args.real_embedding, "real_llm": args.real_llm, "max_async": args.max_async}))
     wait_http(f"http://127.0.0.1:{args.port}/health", timeout=args.wait)
     print(json.dumps({"pid": proc.pid, "port": args.port, "base": str(base)}))
 
@@ -134,6 +140,7 @@ def main() -> None:
     s.add_argument("--lightrag", default=os.environ.get("LIGHTRAG_DIR", ""))
     s.add_argument("--exe", default=None, help="lightrag-server executable of another install (P5)")
     s.add_argument("--real-embedding", action="store_true")
+    s.add_argument("--real-llm", action="store_true", help="chat model from ark.env LLM_* instead of the fake")
     s.add_argument("--max-async", type=int, default=4)
     s.add_argument("--llm-cache", action=argparse.BooleanOptionalAction, default=True)
     s.add_argument("--env", action="append", help="extra KEY=VALUE for the server")
