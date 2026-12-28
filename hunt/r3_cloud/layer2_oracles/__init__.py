@@ -1,4 +1,4 @@
-"""Layer 2: Six zero-false-positive verification oracles (O1–O6)."""
+"""Layer 2: Seven zero-false-positive verification oracles (O1–O7)."""
 
 from dataclasses import dataclass, field
 from typing import Any

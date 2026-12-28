@@ -87,3 +87,65 @@ def check_url_safety_vs_whatwg(urls: list[str]) -> list[OracleFinding]:
                 )
             )
     return findings
+
+
+def check_url_guard_vs_httpx(
+    guard_name: str,
+    target_path: str,
+    guard_fn,
+    urls: list[str],
+    *,
+    require_https: bool = False,
+    forbid_userinfo: bool = True,
+) -> list[OracleFinding]:
+    """Compare a URL allowlist predicate against real ``httpx.URL`` semantics."""
+    import httpx
+
+    findings: list[OracleFinding] = []
+    for url in urls:
+        try:
+            allowed = bool(guard_fn(url))
+        except Exception:
+            continue
+        if not allowed:
+            continue
+        try:
+            parsed = httpx.URL(url)
+        except Exception as exc:
+            findings.append(
+                OracleFinding(
+                    oracle="O1-security-diff",
+                    title=f"{guard_name} accepts URL that httpx.URL rejects: {url!r}",
+                    severity="P2",
+                    target=target_path,
+                    reproduced=True,
+                    evidence=f"{guard_name}({url!r}) == True while httpx.URL raised {type(exc).__name__}",
+                    details={"url": url},
+                )
+            )
+            continue
+        if require_https and parsed.scheme != "https":
+            findings.append(
+                OracleFinding(
+                    oracle="O1-security-diff",
+                    title=f"{guard_name} accepts non-HTTPS URL for credentialed fetch: {url!r}",
+                    severity="P1",
+                    target=target_path,
+                    reproduced=True,
+                    evidence=f"{guard_name}({url!r}) == True with httpx.URL.scheme == {parsed.scheme!r}",
+                    details={"url": url, "scheme": parsed.scheme, "host": parsed.host},
+                )
+            )
+        if forbid_userinfo and (parsed.username or parsed.password):
+            findings.append(
+                OracleFinding(
+                    oracle="O1-security-diff",
+                    title=f"{guard_name} accepts URL with embedded userinfo: {url!r}",
+                    severity="P2",
+                    target=target_path,
+                    reproduced=True,
+                    evidence=f"{guard_name}({url!r}) == True with httpx.URL.userinfo == {parsed.userinfo!r}",
+                    details={"url": url, "host": parsed.host},
+                )
+            )
+    return findings
