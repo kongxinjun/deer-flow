@@ -361,7 +361,10 @@ Idempotency-Key: <unique key for this logical request>  # optional
 
 The thread-scoped create, stream, and wait endpoints accept an optional
 `Idempotency-Key` header. Retrying with the same authenticated user, `thread_id`,
-and key reuses the existing run instead of executing the input again. The key is
+and key reuses the existing run instead of executing the input again. With
+SQLite or PostgreSQL, a finished run can still be replayed after a Gateway
+restart while a later run or an artifact archive is active on the same thread.
+Replaying a key does not interrupt or roll back that later work. The key is
 shared across `/runs`, `/runs/stream`, and `/runs/wait` for a given user and
 thread, so the same key string cannot back two different calls even across those
 endpoints. Reuse is bound to the original `input`, `assistant_id` and
@@ -414,6 +417,9 @@ its first event, `/wait` returns the durable status after completion, not the
 status at admission time. The original creating `/wait` still
 reads the checkpoint identified by its worker, even if a later run finishes first.
 If that checkpoint is unavailable, it returns the run status and error.
+Stateless `/api/runs/wait` returns that same durable status payload for a reused
+or store-backed run instead of a checkpoint, refreshing store-backed state and
+waiting on cross-process streams the same way.
 Retrying a finished run whose SSE log is gone emits a `gap` frame
 (`stream_replay_gap`, `recovery: reload_durable_state`) on the creating
 `/runs/stream` endpoint and closes without an `end` frame; reload durable
@@ -483,30 +489,42 @@ facts (`presented`, `paths`, and `by_tool`) and add `produced_paths`,
 `stage` (`presented`, `mismatched`, or `not_started`), and `satisfied`. Receipts
 for runs without changed outputs keep their existing shape.
 
-**Recursion Limit:**
+##### Recursion Limit
 
-`config.recursion_limit` caps the number of graph steps LangGraph will execute
-in a single run. The unified Gateway path uses the top-level `recursion_limit`
-from `config.yaml` (default `100`) when a request does not provide one. Clients
-can still set `recursion_limit` explicitly in the request body, and a valid
-request value takes precedence. Scheduled-task launches do not take a client body: they
-use `scheduler.recursion_limit` from `config.yaml` (default `1000`, matching
-the web UI). For safety, the Gateway clamps any supplied
-or configured value to a server ceiling (`max_recursion_limit` in `config.yaml`,
-default `1000`) so a single run cannot execute unbounded graph steps (runaway
-LLM cost / DoS); invalid or non-positive request values fall back to the
-configured default. Both top-level fields are read per run, so edits apply to
+LangGraph's `recursion_limit` counts super-steps (graph node executions), not
+model or tool turns: `create_agent` compiles each middleware hook into its own
+node, so one turn costs the model and tools nodes plus one node per
+`before_model` / `after_model` hook in the assembled chain.
+
+Lead Agent runs default to `lead_agent.max_turns` (default `50`; one turn is one
+model call plus the tools it runs). The runtime converts it into super-steps
+from the middleware chain the run actually assembled. Precedence:
+
+1. A valid positive `recursion_limit` in the request body is a raw super-step
+   override and takes precedence; the Gateway clamps it to
+   `max_recursion_limit` (default `1000`).
+2. Otherwise Lead Agent runs use the budget resolved from
+   `lead_agent.max_turns`; it is operator-owned and is not clamped by
+   `max_recursion_limit` (a resolved value above the ceiling logs a warning and
+   is honored).
+3. When `lead_agent.max_turns` is `null` (or the run uses a bare graph), the
+   top-level `recursion_limit` from `config.yaml` (default `100`) is the raw
+   super-step fallback. Invalid or non-positive request values fall back to the
+   applicable server default.
+
+Scheduled-task launches do not take a client body; they use
+`scheduler.recursion_limit` from `config.yaml` (default `1000`, a raw
+super-step override). All top-level fields are read per run, so edits apply to
 the next request without restarting the Gateway. IM channel runs get the same
-default unless a channel `session.config` sets `recursion_limit` (GitHub channel
-runs have their own floor; see
+defaults unless a channel `session.config` sets `recursion_limit` (GitHub
+channel runs have their own floor; see
 [CONFIGURATION.md](CONFIGURATION.md#recursion-limits)); embedded
-`DeerFlowClient` runs retain their own defaults and override paths. When the current graph
-invocation has a terminal checkpoint at the limit, the Gateway finalizes the run
-normally. A run with work remaining at the limit ends with status `error` and
-`stop_reason: "recursion_capped"`. Its stream `error` event and the `/wait`
-error envelope use the name
-`GraphRecursionError`, and the message lists up to five outputs the run created
-but did not present.
+`DeerFlowClient` runs retain their own defaults and override paths. When the
+current graph invocation has a terminal checkpoint at the limit, the Gateway
+finalizes the run normally. A run with work remaining at the limit ends with
+status `error` and `stop_reason: "recursion_capped"`. Its stream `error` event
+and the `/wait` error envelope use the name `GraphRecursionError`, and the
+message lists up to five outputs the run created but did not present.
 
 Clients polling `GET /api/threads/{thread_id}/runs/{run_id}`, the run list or
 its paginated form receive an `error` string when `status` is `error`. For
@@ -858,6 +876,37 @@ the existing Agent. Import is create-only and never restores runtime state.
   }
 }
 ```
+
+### Sharing Custom Agents with groups
+
+`PUT /api/agents/{name}/shares` shares one of the caller's own Custom Agents with
+identity-provider groups. `GET` on the same path returns the current list.
+
+```json
+{"shares": [{"provider": "keycloak", "group": "/team"}]}
+```
+
+Both need an administrator's browser session (not a PAT), `agent_storage.backend: db`,
+and a provider with [`groups_claim`](SSO.md#groups). `PUT` replaces the whole
+list, and an empty list ends sharing.
+
+- Group members see the agent in `GET /api/agents` with `"shared": true` and can
+  read, export, chat with and schedule it. Their runs, threads and agent memory
+  are their own. An edit by the owner applies to the next run of every member.
+- Members get `403` when they update or delete it, and `update_agent` refuses in
+  chat. A member's own agent of the same name takes precedence.
+- A share counts only while its owner is an enabled administrator. After that,
+  another administrator can share an agent of the same name with the group. This
+  replaces the old share, which does not return if its owner is reinstated.
+- A group can get only one agent per name; a second owner receives `409`. If two
+  groups of one user bring different agents of the same name, the older one is
+  used.
+- An unknown provider, one without `groups_claim`, or a group name that no login
+  can carry (blank, or with a NUL character) returns `422`. An agent the
+  caller does not own returns `404`, and the file backend returns `409`.
+
+Sharing a definition grants no credentials: [MCP agent grants](MCP_SERVER.md#runtime-grants)
+still list each user as an owner.
 
 ### Custom Agent errors
 
@@ -2488,7 +2537,6 @@ curl -s -D - -N -X POST http://localhost:2026/api/langgraph/runs/stream \
   -d '{
     "input": {"messages": [{"role": "user", "content": "Hello"}]},
     "config": {
-      "recursion_limit": 100,
       "configurable": {"model_name": "gpt-4"}
     },
     "stream_mode": ["values", "messages-tuple", "custom"]
@@ -2507,7 +2555,7 @@ curl -s -N -X POST http://localhost:2026/api/langgraph/runs/stream \
     "stream_mode": ["values", "messages-tuple", "custom"]
   }'
 
-# Thread-scoped flow — create thread first, then stream
+# Thread-scoped flow — create a thread, then override the budget with 100 raw super-steps
 curl -X POST http://localhost:2026/api/langgraph/threads \
   -H "Content-Type: application/json" \
   -d '{}'
@@ -2525,11 +2573,9 @@ curl -X POST http://localhost:2026/api/langgraph/threads/abc123/runs/stream \
   }'
 ```
 
-> The unified Gateway path defaults `config.recursion_limit` to 100 for
-> plan-mode and subagent-heavy runs. Clients may still set
-> `config.recursion_limit` explicitly — see the [Create Run](#create-run)
-> section for details. Scheduled-task launches use
-> `scheduler.recursion_limit` from `config.yaml` instead of a client body.
+> Omit `config.recursion_limit` to use the Lead Agent's default budget of
+> 50 turns. The last example overrides that budget for one run. See
+> [Recursion Limit](#recursion-limit) for precedence and scheduled-task defaults.
 
 ## Workspace search
 
